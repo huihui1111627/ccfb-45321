@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手语模型蒸馏监控看板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>手语视频翻译 · 知识蒸馏监控看板</h1>
+  <div class="toolbar">
+    <label>训练 run:
+      <select id="runSelect"><option value="">（请选择）</option></select>
+    </label>
+    <label>自动刷新
+      <input type="checkbox" id="autoRefresh" checked>
+    </label>
+    <span id="lastUpdate" class="muted"></span>
+  </div>
+</header>
+
+<main>
+<!-- 1. 老师缓存状态 -->
+<section class="card">
+  <h2>① 老师输出缓存 <span class="hint">一次计算, 多次复用 · top-K 压缩</span></h2>
+  <div id="cachePanel" class="grid"></div>
+</section>
+
+<!-- 2. 损失曲线 + 计时 -->
+<section class="card">
+  <h2>② 学生训练损失曲线 <span class="hint">软标签 / 硬标签分项可见 (需求 4)</span></h2>
+  <div class="legend">
+    <label><input type="checkbox" data-series="loss" checked> 总损失</label>
+    <label><input type="checkbox" data-series="soft_loss" checked> 软标签损失 ×α</label>
+    <label><input type="checkbox" data-series="hard_loss" checked> 硬标签损失 ×(1-α)</label>
+  </div>
+  <div id="lossChart" class="chart"></div>
+  <h3>每一步: 读缓存 vs 计算耗时</h3>
+  <div id="timeChart" class="chart"></div>
+  <div id="timeStats" class="muted"></div>
+</section>
+
+<!-- 3. 验证集指标 + 不同 top-K 对比 -->
+<section class="card">
+  <h2>③ 验证集指标: 学生 vs 老师 <span class="hint">不同保留类别数对比 (需求 2)</span></h2>
+  <div id="valChart" class="chart"></div>
+  <div id="valTable"></div>
+</section>
+
+<!-- 4. 样本抽查 -->
+<section class="card">
+  <h2>④ 样本抽查 <span class="hint">并排查看老师/学生输出与真实标签 (需求 6)</span></h2>
+  <div class="toolbar">
+    <label>数据集
+      <select id="sampleKind">
+        <option value="aug">训练增强样本</option>
+        <option value="val">验证样本</option>
+      </select>
+    </label>
+    <label>样本序号 <input type="number" id="sampleI" min="0" value="0" style="width:80px"></label>
+    <label id="augALabel">增强份 <input type="number" id="sampleA" min="0" value="0" style="width:60px"></label>
+    <button id="sampleBtn">抽查</button>
+    <button id="sampleRandom">随机一个</button>
+  </div>
+  <div id="samplePanel" class="sample-grid"></div>
+</section>
+
+<!-- 5. 逐类分析 -->
+<section class="card">
+  <h2>⑤ 逐类分析 <span class="hint">老师弱类识别 + 学生最差类别 (需求 7/8)</span></h2>
+  <div id="classPanel"></div>
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
